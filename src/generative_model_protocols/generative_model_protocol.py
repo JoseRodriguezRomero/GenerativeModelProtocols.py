@@ -6,7 +6,7 @@ import tempfile
 from threading import Lock
 import numpy as np
 from enum import Enum
-from typing import Any
+from typing import Any, Optional
 from juliacall import Main as jl
 
 from .abstract_generative_model import *
@@ -438,7 +438,7 @@ def _julia_value_to_python(value: Any) -> Any:
 
 def load(
         file_name: str, 
-        training_data: np.ndarray = np.zeros((0, 0)),
+        training_data: Optional[np.ndarray] = None,
         main_group_name : str = _default_main_group_name(),
         metadata_group_name : str = _default_metadata_group_name(),
         generative_model_group_name : str = _default_generative_model_group_name()
@@ -449,7 +449,7 @@ def load(
 
     Arguments:
         file_name (`str`): The name of the file from which to load the protocol.
-        training_data (`np.ndarray`, optional): The training data to use for the loaded protocol.
+        training_data (`np.ndarray`, optional): The training data to use for the loaded protocol (default is `None`).
         main_group_name (`str`, optional): The name of the main group in the HDF5 file.
         metadata_group_name (`str`, optional): The name of the metadata group in the HDF5 file.
         generative_model_group_name (`str`, optional): The name of the generative model group in the HDF5 file.
