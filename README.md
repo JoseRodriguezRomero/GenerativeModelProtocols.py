@@ -10,6 +10,7 @@
 [![codecov](https://codecov.io/gh/JoseRodriguezRomero/GenerativeModelProtocols.py/graph/badge.svg?token=3502GG15JH)](https://codecov.io/gh/JoseRodriguezRomero/GenerativeModelProtocols.py)
 
 [![Checked with pyright](https://microsoft.github.io/pyright/img/pyright_badge.svg)](https://microsoft.github.io/pyright/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 
 # GenerativeModelProtocols.py

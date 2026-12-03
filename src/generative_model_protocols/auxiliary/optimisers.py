@@ -1,4 +1,5 @@
 from typing import Any
+
 from ._julia import jl
 from .capture_julia_display import capture_julia_display
 
@@ -33,23 +34,15 @@ class Descent(AbstractOptimiser):
     __module__ = "GenerativeModelProtocols.Auxiliary.Optimisers"
     __slots__ = ("_jl_optimiser",)
 
-    def __init__(
-        self, 
-        eta: float = 1.0E-1, 
-        _jl_optimiser = None
-    ):
+    def __init__(self, eta: float = 1.0e-1, _jl_optimiser=None):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Descent(
-                **{
-                    "eta": eta
-                }
-            )
+            self._jl_optimiser = jl.Descent(eta=eta)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
 
 class Momentum(AbstractOptimiser):
@@ -64,29 +57,19 @@ class Momentum(AbstractOptimiser):
     __module__ = "GenerativeModelProtocols.Auxiliary.Optimisers"
     __slots__ = ("_jl_optimiser",)
 
-    def __init__(
-        self,
-        eta: float = 0.01,
-        rho: float = 0.9,
-        _jl_optimiser = None
-    ):
+    def __init__(self, eta: float = 0.01, rho: float = 0.9, _jl_optimiser=None):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Momentum(
-                **{
-                    "eta": eta,
-                    "rho": rho
-                }
-            )
+            self._jl_optimiser = jl.Momentum(eta=eta, rho=rho)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def rho(self) -> float:
-        return getattr(self._jl_optimiser, "rho")
+        return self._jl_optimiser.rho
 
 
 class Nesterov(AbstractOptimiser):
@@ -101,29 +84,19 @@ class Nesterov(AbstractOptimiser):
     __module__ = "GenerativeModelProtocols.Auxiliary.Optimisers"
     __slots__ = ("_jl_optimiser",)
 
-    def __init__(
-        self,
-        eta: float = 0.001,
-        rho: float = 0.9,
-        _jl_optimiser = None
-    ):
+    def __init__(self, eta: float = 0.001, rho: float = 0.9, _jl_optimiser=None):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Nesterov(
-                **{
-                    "eta": eta,
-                    "rho": rho
-                }
-            )
+            self._jl_optimiser = jl.Nesterov(eta=eta, rho=rho)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def rho(self) -> float:
-        return getattr(self._jl_optimiser, "rho")
+        return self._jl_optimiser.rho
 
 
 class Rprop(AbstractOptimiser):
@@ -142,33 +115,27 @@ class Rprop(AbstractOptimiser):
 
     def __init__(
         self,
-        eta: float = 1E-3,
+        eta: float = 1e-3,
         ell: tuple[float, float] = (0.5, 1.2),
         gamma: tuple[float, float] = (1e-6, 50.0),
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Rprop(
-                **{
-                    "eta": eta,
-                    "ell": ell,
-                    "gamma": gamma,
-                }
-            )
+            self._jl_optimiser = jl.Rprop(eta=eta, ell=ell, gamma=gamma)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def ell(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "ell")
+        return self._jl_optimiser.ell
 
     @property
     def gamma(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "gamma")
+        return self._jl_optimiser.gamma
 
 
 class RMSProp(AbstractOptimiser):
@@ -195,31 +162,26 @@ class RMSProp(AbstractOptimiser):
         rho: float = 0.9,
         epsilon: float = 1e-8,
         centred: bool = False,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
             self._jl_optimiser = jl.RMSProp(
-                **{
-                    "eta": eta,
-                    "rho": rho,
-                    "epsilon": epsilon,
-                    "centred": centred
-                }
+                eta=eta, rho=rho, epsilon=epsilon, centred=centred
             )
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def rho(self) -> float:
-        return getattr(self._jl_optimiser, "rho")
+        return self._jl_optimiser.rho
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
     @property
     def centred(self) -> bool:
@@ -244,30 +206,24 @@ class Adam(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Adam(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.Adam(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class RAdam(AbstractOptimiser):
@@ -288,30 +244,24 @@ class RAdam(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.RAdam(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.RAdam(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class AdaMax(AbstractOptimiser):
@@ -332,30 +282,24 @@ class AdaMax(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.AdaMax(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.AdaMax(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class OAdam(AbstractOptimiser):
@@ -377,30 +321,24 @@ class OAdam(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.5, 0.9),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.OAdam(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.OAdam(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class AdaGrad(AbstractOptimiser):
@@ -416,29 +354,19 @@ class AdaGrad(AbstractOptimiser):
     __module__ = "GenerativeModelProtocols.Auxiliary.Optimisers"
     __slots__ = ("_jl_optimiser",)
 
-    def __init__(
-        self,
-        eta: float = 0.001,
-        epsilon: float = 1e-8,
-        _jl_optimiser = None
-    ):
+    def __init__(self, eta: float = 0.001, epsilon: float = 1e-8, _jl_optimiser=None):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.AdaGrad(
-                **{
-                    "eta": eta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.AdaGrad(eta=eta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class AdaDelta(AbstractOptimiser):
@@ -454,29 +382,19 @@ class AdaDelta(AbstractOptimiser):
     __module__ = "GenerativeModelProtocols.Auxiliary.Optimisers"
     __slots__ = ("_jl_optimiser",)
 
-    def __init__(
-        self,
-        rho: float = 0.9,
-        epsilon: float = 1e-8,
-        _jl_optimiser = None
-    ):
+    def __init__(self, rho: float = 0.9, epsilon: float = 1e-8, _jl_optimiser=None):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.AdaDelta(
-                **{
-                    "rho": rho,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.AdaDelta(rho=rho, epsilon=epsilon)
 
     @property
     def rho(self) -> float:
-        return getattr(self._jl_optimiser, "rho")
+        return self._jl_optimiser.rho
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class AMSGrad(AbstractOptimiser):
@@ -497,30 +415,24 @@ class AMSGrad(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.AMSGrad(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.AMSGrad(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class NAdam(AbstractOptimiser):
@@ -541,30 +453,24 @@ class NAdam(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-8,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.NAdam(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.NAdam(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class AdamW(AbstractOptimiser):
@@ -590,7 +496,7 @@ class AdamW(AbstractOptimiser):
         lambda_: float = 0.0,
         epsilon: float = 1e-8,
         couple: bool = True,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
@@ -601,17 +507,17 @@ class AdamW(AbstractOptimiser):
                     "beta": beta,
                     "lambda": lambda_,
                     "epsilon": epsilon,
-                    "couple": couple
+                    "couple": couple,
                 }
             )
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def lambda_(self) -> float:
@@ -619,7 +525,7 @@ class AdamW(AbstractOptimiser):
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
     @property
     def couple(self) -> bool:
@@ -644,30 +550,24 @@ class AdaBelief(AbstractOptimiser):
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
         epsilon: float = 1e-16,
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.AdaBelief(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                    "epsilon": epsilon
-                }
-            )
+            self._jl_optimiser = jl.AdaBelief(eta=eta, beta=beta, epsilon=epsilon)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
     @property
     def epsilon(self) -> float:
-        return getattr(self._jl_optimiser, "epsilon")
+        return self._jl_optimiser.epsilon
 
 
 class Lion(AbstractOptimiser):
@@ -686,42 +586,37 @@ class Lion(AbstractOptimiser):
         self,
         eta: float = 0.001,
         beta: tuple[float, float] = (0.9, 0.999),
-        _jl_optimiser = None
+        _jl_optimiser=None,
     ):
         if _jl_optimiser is not None:
             self._jl_optimiser = _jl_optimiser
         else:
-            self._jl_optimiser = jl.Lion(
-                **{
-                    "eta": eta,
-                    "beta": beta,
-                }
-            )
+            self._jl_optimiser = jl.Lion(eta=eta, beta=beta)
 
     @property
     def eta(self) -> float:
-        return getattr(self._jl_optimiser, "eta")
+        return self._jl_optimiser.eta
 
     @property
     def beta(self) -> tuple[float, float]:
-        return getattr(self._jl_optimiser, "beta")
+        return self._jl_optimiser.beta
 
 
 __all__ = [
-    "Descent",
-    "Momentum",
-    "Nesterov",
-    "Rprop",
-    "RMSProp",
-    "Adam",
-    "RAdam",
-    "AdaMax",
-    "OAdam",
-    "AdaGrad",
-    "AdaDelta",
     "AMSGrad",
-    "NAdam",
-    "AdamW",
     "AdaBelief",
-    "Lion"
+    "AdaDelta",
+    "AdaGrad",
+    "AdaMax",
+    "Adam",
+    "AdamW",
+    "Descent",
+    "Lion",
+    "Momentum",
+    "NAdam",
+    "Nesterov",
+    "OAdam",
+    "RAdam",
+    "RMSProp",
+    "Rprop",
 ]

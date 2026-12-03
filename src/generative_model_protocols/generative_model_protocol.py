@@ -1,25 +1,25 @@
+from __future__ import annotations
+
 import os
 import pickle
 import subprocess
 import sys
 import tempfile
-from threading import Lock
-import numpy as np
 from enum import Enum
-from typing import Any, Optional, Union
-from .auxiliary._julia import jl
+from threading import Lock
+from typing import Any
+
+import numpy as np
 
 from .abstract_generative_model import *
-from .variational_autoencoder import *
-from .generative_adversarial_network import *
-from .gaussian_mixture_model import *
-from .diffusion_model import *
-from .normalizing_flow import *
-
-from .auxiliary.optimisers import *
-
+from .auxiliary._julia import jl
 from .auxiliary.capture_julia_display import *
-
+from .auxiliary.optimisers import *
+from .diffusion_model import *
+from .gaussian_mixture_model import *
+from .generative_adversarial_network import *
+from .normalizing_flow import *
+from .variational_autoencoder import *
 
 _TRAIN_LOCK = Lock()
 _julia_metadata_value = jl.seval("""
@@ -116,9 +116,9 @@ class TrainingDataNormalization(Enum):
         NO_NORMALIZATION
         HYBRID_NORMALIZATION
     """
-    
-    FULL_NORMALIZATION   = jl.GenerativeModelProtocols.full_normalization
-    NO_NORMALIZATION     = jl.GenerativeModelProtocols.no_normalization
+
+    FULL_NORMALIZATION = jl.GenerativeModelProtocols.full_normalization
+    NO_NORMALIZATION = jl.GenerativeModelProtocols.no_normalization
     HYBRID_NORMALIZATION = jl.GenerativeModelProtocols.hybrid_normalization
 
 
@@ -144,8 +144,7 @@ class TrainingLog:
     @property
     def trace(self) -> dict[str, np.ndarray]:
         return {
-            key: np.asarray(value)
-            for key, value in self._jl_training_log.trace.items()
+            key: np.asarray(value) for key, value in self._jl_training_log.trace.items()
         }
 
     @property
@@ -155,9 +154,9 @@ class TrainingLog:
 
 class GenerativeModelProtocol:
     """
-    A protocol containing a user-specified generative model, and all of its 
-    parameters needed to train it and evaluate it. By default the training of 
-    the generative model is done in the CPU, however, this can be changed by 
+    A protocol containing a user-specified generative model, and all of its
+    parameters needed to train it and evaluate it. By default the training of
+    the generative model is done in the CPU, however, this can be changed by
     setting `device` to a GPU device of preference.
 
     Attributes:
@@ -174,12 +173,15 @@ class GenerativeModelProtocol:
     _jl_protocol: Any
 
     def __init__(
-            self, 
-            model: Optional[AbstractGenerativeModel] = None,
-            training_data: np.ndarray = np.zeros((0, 0)),
-            normalize_data: Union[TrainingDataNormalization, bool] = TrainingDataNormalization.HYBRID_NORMALIZATION,
-            _jl_protocol = None
-        ):
+        self,
+        model: AbstractGenerativeModel | None = None,
+        training_data: np.ndarray | None = None,
+        normalize_data: TrainingDataNormalization
+        | bool = TrainingDataNormalization.HYBRID_NORMALIZATION,
+        _jl_protocol=None,
+    ):
+        if training_data is None:
+            training_data = np.zeros((0, 0))
         if _jl_protocol is not None:
             self._jl_protocol = _jl_protocol
         else:
@@ -187,11 +189,9 @@ class GenerativeModelProtocol:
                 raise ValueError("GenerativeModelProtocol requires a model")
             if isinstance(normalize_data, TrainingDataNormalization):
                 normalize_data = normalize_data.value
-            
+
             self._jl_protocol = jl.GenerativeModelProtocol(
-                model._jl_model,
-                jl.Matrix(training_data),
-                normalize_data = normalize_data
+                model._jl_model, jl.Matrix(training_data), normalize_data=normalize_data
             )
 
     def __setattr__(self, name, value):
@@ -203,15 +203,17 @@ class GenerativeModelProtocol:
     def model(self) -> AbstractGenerativeModel:
         _jl_model = self._jl_protocol.model
         if jl.isa(_jl_model, jl.GenerativeModelProtocols.VariationalAutoencoder):
-            return VariationalAutoencoder(_jl_model = _jl_model)
-        elif jl.isa(_jl_model, jl.GenerativeModelProtocols.GenerativeAdversarialNetwork):
-            return GenerativeAdversarialNetwork(_jl_model = _jl_model)
+            return VariationalAutoencoder(_jl_model=_jl_model)
+        elif jl.isa(
+            _jl_model, jl.GenerativeModelProtocols.GenerativeAdversarialNetwork
+        ):
+            return GenerativeAdversarialNetwork(_jl_model=_jl_model)
         elif jl.isa(_jl_model, jl.GenerativeModelProtocols.GaussianMixtureModel):
-            return GaussianMixtureModel(_jl_model = _jl_model)
+            return GaussianMixtureModel(_jl_model=_jl_model)
         elif jl.isa(_jl_model, jl.GenerativeModelProtocols.DiffusionModel):
-            return DiffusionModel(_jl_model = _jl_model)
+            return DiffusionModel(_jl_model=_jl_model)
         elif jl.isa(_jl_model, jl.GenerativeModelProtocols.NormalizingFlow):
-            return NormalizingFlow(_jl_model = _jl_model)
+            return NormalizingFlow(_jl_model=_jl_model)
         else:
             raise TypeError("_jl_model is not an AbstractGenerativeModel")
 
@@ -239,25 +241,23 @@ class GenerativeModelProtocol:
             "lambda_": "λ",
         }
 
-        if 'optimiser' in kwargs:
-            if isinstance(kwargs['optimiser'], tuple):
-                optimisers = kwargs['optimiser']
+        if "optimiser" in kwargs:
+            if isinstance(kwargs["optimiser"], tuple):
+                optimisers = kwargs["optimiser"]
                 _jl_optimiser_1 = optimisers[0]._jl_optimiser
                 _jl_optimiser_2 = optimisers[1]._jl_optimiser
-                kwargs['optimiser'] = jl.convert(
+                kwargs["optimiser"] = jl.convert(
                     jl.Tuple,
                     (_jl_optimiser_1, _jl_optimiser_2),
                 )
             else:
-                kwargs['optimiser'] = kwargs['optimiser']._jl_optimiser
+                kwargs["optimiser"] = kwargs["optimiser"]._jl_optimiser
 
-        if 'device' in kwargs:
-            kwargs['device'] = kwargs['device'].value
+        if "device" in kwargs:
+            kwargs["device"] = kwargs["device"].value
 
         clean_kwargs = {
-            key_map.get(k, k): v
-            for k, v in kwargs.items()
-            if v is not None
+            key_map.get(k, k): v for k, v in kwargs.items() if v is not None
         }
 
         with _TRAIN_LOCK, tempfile.TemporaryDirectory(prefix="gmp-train-") as temp_dir:
@@ -269,7 +269,7 @@ class GenerativeModelProtocol:
                 pickle.dump(
                     {str(k): v for k, v in clean_kwargs.items()},
                     stream,
-                    protocol = pickle.HIGHEST_PROTOCOL,
+                    protocol=pickle.HIGHEST_PROTOCOL,
                 )
 
             read_serialized, write_serialized = _julia_serialization_functions()
@@ -286,7 +286,7 @@ class GenerativeModelProtocol:
                     protocol_path,
                     result_path,
                 ],
-                check = False,
+                check=False,
             )
             if result.returncode != 0:
                 if result.returncode < 0:
@@ -300,24 +300,30 @@ class GenerativeModelProtocol:
             return TrainingLog(train_log)
 
     def __call__(self, n_samples: int = 1, **kwargs) -> np.ndarray:
-        return np.asarray(self._jl_protocol(
-            n_samples,
-            **{str(k): v for k, v in kwargs.items()},
-        ))
+        return np.asarray(
+            self._jl_protocol(
+                n_samples,
+                **{str(k): v for k, v in kwargs.items()},
+            )
+        )
 
     def encode(self, x: np.ndarray, **kwargs) -> np.ndarray:
-        return np.asarray(jl.encode(
-            self._jl_protocol,
-            jl.Matrix(x),
-            **{str(k): v for k, v in kwargs.items()},
-        ))
+        return np.asarray(
+            jl.encode(
+                self._jl_protocol,
+                jl.Matrix(x),
+                **{str(k): v for k, v in kwargs.items()},
+            )
+        )
 
     def decode(self, z: np.ndarray, **kwargs) -> np.ndarray:
-        return np.asarray(jl.decode(
-            self._jl_protocol,
-            jl.Matrix(z),
-            **{str(k): v for k, v in kwargs.items()},
-        ))
+        return np.asarray(
+            jl.decode(
+                self._jl_protocol,
+                jl.Matrix(z),
+                **{str(k): v for k, v in kwargs.items()},
+            )
+        )
 
     def __repr__(self):
         return capture_julia_display(self._jl_protocol)
@@ -366,7 +372,7 @@ def _get_jl_optimiser_struct(_jl_optimiser):
 def default_optimiser(protocol: GenerativeModelProtocol):
     """
     Returns the default optimiser for a given generative model protocol.
-    
+
     Arguments:
         protocol (`GenerativeModelProtocol`): The generative model protocol for which to get the default optimiser.
     """
@@ -374,7 +380,10 @@ def default_optimiser(protocol: GenerativeModelProtocol):
     _jl_optimiser = jl.GenerativeModelProtocols.default_optimiser(protocol._jl_protocol)
 
     if isinstance(_jl_optimiser, tuple):
-        return (_get_jl_optimiser_struct(_jl_optimiser[0]), _get_jl_optimiser_struct(_jl_optimiser[1]))
+        return (
+            _get_jl_optimiser_struct(_jl_optimiser[0]),
+            _get_jl_optimiser_struct(_jl_optimiser[1]),
+        )
     else:
         return _get_jl_optimiser_struct(_jl_optimiser)
 
@@ -392,15 +401,15 @@ def _default_generative_model_group_name() -> str:
 
 
 def save(
-        protocol: GenerativeModelProtocol, 
-        file_name: str,
-        main_group_name : str = _default_main_group_name(),
-        metadata_group_name : str = _default_metadata_group_name(),
-        generative_model_group_name : str = _default_generative_model_group_name(),
-        metadata : dict[str, Any] | None = None
-    ):
+    protocol: GenerativeModelProtocol,
+    file_name: str,
+    main_group_name: str = _default_main_group_name(),
+    metadata_group_name: str = _default_metadata_group_name(),
+    generative_model_group_name: str = _default_generative_model_group_name(),
+    metadata: dict[str, Any] | None = None,
+):
     """
-    Saves a generative model protocol to a file. The file will be saved as an 
+    Saves a generative model protocol to a file. The file will be saved as an
     HDF5 file.
 
     Arguments:
@@ -417,12 +426,12 @@ def save(
         julia_metadata[key] = _julia_metadata_value(value)
 
     jl.GenerativeModelProtocols.save(
-        file_name, 
+        file_name,
         protocol._jl_protocol,
-        main_group_name = main_group_name,
-        metadata_group_name = metadata_group_name,
-        generative_model_group_name = generative_model_group_name,
-        metadata = julia_metadata
+        main_group_name=main_group_name,
+        metadata_group_name=metadata_group_name,
+        generative_model_group_name=generative_model_group_name,
+        metadata=julia_metadata,
     )
 
 
@@ -436,14 +445,14 @@ def _julia_value_to_python(value: Any) -> Any:
 
 
 def load(
-        file_name: str, 
-        training_data: Optional[np.ndarray] = None,
-        main_group_name : str = _default_main_group_name(),
-        metadata_group_name : str = _default_metadata_group_name(),
-        generative_model_group_name : str = _default_generative_model_group_name()
-    ) -> tuple[GenerativeModelProtocol, dict[str, Any]]:
+    file_name: str,
+    training_data: np.ndarray | None = None,
+    main_group_name: str = _default_main_group_name(),
+    metadata_group_name: str = _default_metadata_group_name(),
+    generative_model_group_name: str = _default_generative_model_group_name(),
+) -> tuple[GenerativeModelProtocol, dict[str, Any]]:
     """
-    Loads a generative model protocol from a file. The file must be an HDF5 
+    Loads a generative model protocol from a file. The file must be an HDF5
     file.
 
     Arguments:
@@ -461,33 +470,35 @@ def load(
     if training_data is None:
         _jl_protocol, metadata = jl.GenerativeModelProtocols.load(
             file_name,
-            main_group_name = main_group_name,
-            metadata_group_name = metadata_group_name,
-            generative_model_group_name = generative_model_group_name
+            main_group_name=main_group_name,
+            metadata_group_name=metadata_group_name,
+            generative_model_group_name=generative_model_group_name,
         )
     else:
         _jl_protocol, metadata = jl.GenerativeModelProtocols.load(
-            file_name, 
+            file_name,
             jl.Matrix(training_data),
-            main_group_name = main_group_name,
-            metadata_group_name = metadata_group_name,
-            generative_model_group_name = generative_model_group_name
+            main_group_name=main_group_name,
+            metadata_group_name=metadata_group_name,
+            generative_model_group_name=generative_model_group_name,
         )
 
     python_metadata: dict[str, Any] = {}
     if metadata is not None:
         for key in jl.keys(metadata):
             python_key = str(jl.string(key))
-            python_metadata[python_key] = _julia_value_to_python(jl.getproperty(metadata, key))
+            python_metadata[python_key] = _julia_value_to_python(
+                jl.getproperty(metadata, key)
+            )
 
-    return GenerativeModelProtocol(_jl_protocol = _jl_protocol), python_metadata
+    return GenerativeModelProtocol(_jl_protocol=_jl_protocol), python_metadata
 
 
 __all__ = [
-    "TrainingDataNormalization",
     "GenerativeModelProtocol",
+    "TrainingDataNormalization",
     "TrainingLog",
     "default_optimiser",
+    "load",
     "save",
-    "load"
 ]

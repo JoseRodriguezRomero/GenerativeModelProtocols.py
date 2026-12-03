@@ -12,6 +12,7 @@ from test_gaussian_mixture_model import *
 from test_diffusion_model import *
 from test_normalizing_flow import *
 from test_pyright import *
+from test_ruff import *
 
 loader = unittest.defaultTestLoader
 loader.sortTestMethodsUsing = None
@@ -51,4 +52,7 @@ if __name__ == "__main__":
 
     print("\nTesting Pyright", flush=True)
     runner.run(loader.loadTestsFromTestCase(TestPyright))
+
+    print("\nTesting Ruff", flush=True)
+    runner.run(loader.loadTestsFromTestCase(TestRuff))
 

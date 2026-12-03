@@ -1,6 +1,5 @@
 from ._julia import jl
 
-
 _capture_display = jl.seval("""
     function(x)
         mktemp() do path, file
@@ -30,7 +29,4 @@ def capture_julia_display(jl_obj) -> str:
     return str(_capture_display(jl_obj)).rstrip()
 
 
-__all__ = [
-    "capture_julia_display"
-]
-
+__all__ = ["capture_julia_display"]

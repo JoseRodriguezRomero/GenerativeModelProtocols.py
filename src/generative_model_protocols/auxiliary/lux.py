@@ -1,12 +1,15 @@
+from __future__ import annotations
+
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
+
 from ._julia import jl
 from .capture_julia_display import capture_julia_display
 
 
 class ActivationFunction(Enum):
     """
-    An enumeration of activation functions available for use in neural network 
+    An enumeration of activation functions available for use in neural network
     layers.
 
     Attributes:
@@ -21,15 +24,15 @@ class ActivationFunction(Enum):
         IDENTITY
     """
 
-    RELU       = "relu"
-    GELU       = "gelu"
-    TANH       = "tanh"
-    SIGMOID    = "sigmoid"
-    SOFTMAX    = "softmax"
-    LEAKYRELU  = "leakyrelu"
-    ELU        = "elu"
-    SWISH      = "swish"
-    IDENTITY   = "identity"
+    RELU = "relu"
+    GELU = "gelu"
+    TANH = "tanh"
+    SIGMOID = "sigmoid"
+    SOFTMAX = "softmax"
+    LEAKYRELU = "leakyrelu"
+    ELU = "elu"
+    SWISH = "swish"
+    IDENTITY = "identity"
 
 
 class Dense:
@@ -50,10 +53,10 @@ class Dense:
 
     def __init__(
         self,
-        num_inputs: Optional[int] = None,
-        num_outputs: Optional[int] = None,
+        num_inputs: int | None = None,
+        num_outputs: int | None = None,
         activation_function: ActivationFunction = ActivationFunction.SWISH,
-        _jl_dense = None
+        _jl_dense=None,
     ):
         if _jl_dense is not None:
             self._jl_dense = _jl_dense
@@ -71,7 +74,7 @@ class Dense:
 
     def __repr__(self):
         return capture_julia_display(self._jl_dense)
-    
+
     def __str__(self):
         return self.__repr__()
 
@@ -91,11 +94,7 @@ class Chain:
     __module__ = "GenerativeModelProtocols.Auxiliary"
     __slots__ = ("_jl_chain",)
 
-    def __init__(
-            self,
-            *layers: Dense, 
-            _jl_chain = None
-        ):
+    def __init__(self, *layers: Dense, _jl_chain=None):
         if _jl_chain is not None:
             self._jl_chain = _jl_chain
         else:
@@ -116,14 +115,9 @@ class Chain:
 
     def __repr__(self):
         return capture_julia_display(self._jl_chain)
-        
+
     def __str__(self):
         return self.__repr__()
 
 
-__all__ = [
-    "ActivationFunction",
-    "Dense",
-    "Chain"
-]
-
+__all__ = ["ActivationFunction", "Chain", "Dense"]
