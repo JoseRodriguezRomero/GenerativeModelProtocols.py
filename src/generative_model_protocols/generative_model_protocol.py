@@ -6,8 +6,8 @@ import tempfile
 from threading import Lock
 import numpy as np
 from enum import Enum
-from typing import Any, Optional
-from juliacall import Main as jl
+from typing import Any, Optional, Union
+from .auxiliary._julia import jl
 
 from .abstract_generative_model import *
 from .variational_autoencoder import *
@@ -171,17 +171,20 @@ class GenerativeModelProtocol:
 
     __module__ = "GenerativeModelProtocols"
     __slots__ = ("_jl_protocol",)
+    _jl_protocol: Any
 
     def __init__(
             self, 
-            model: AbstractGenerativeModel = None, 
+            model: Optional[AbstractGenerativeModel] = None,
             training_data: np.ndarray = np.zeros((0, 0)),
-            normalize_data = TrainingDataNormalization.HYBRID_NORMALIZATION,
+            normalize_data: Union[TrainingDataNormalization, bool] = TrainingDataNormalization.HYBRID_NORMALIZATION,
             _jl_protocol = None
         ):
         if _jl_protocol is not None:
             self._jl_protocol = _jl_protocol
         else:
+            if model is None:
+                raise ValueError("GenerativeModelProtocol requires a model")
             if isinstance(normalize_data, TrainingDataNormalization):
                 normalize_data = normalize_data.value
             
@@ -227,10 +230,6 @@ class GenerativeModelProtocol:
     @property
     def normalize_data(self) -> tuple[bool, ...]:
         return tuple(self._jl_protocol.normalize_data)
-
-    @property
-    def training_data(self) -> np.ndarray:
-        return np.asarray(self._jl_protocol.training_data)
 
     def train(self, **kwargs):
         key_map = {

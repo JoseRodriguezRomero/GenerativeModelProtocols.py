@@ -1,4 +1,4 @@
-from juliacall import Main as jl
+from .auxiliary._julia import jl
 
 jl.seval("using GenerativeModelProtocols")
 jl.seval("using Optimisers")

@@ -1,5 +1,6 @@
 import numpy as np
-from juliacall import Main as jl
+from typing import Optional
+from .auxiliary._julia import jl
 from .auxiliary.tabular_denoiser import TabularDenoiser
 from .abstract_generative_model import AbstractGenerativeModel
 from .auxiliary.tabular_denoiser import _max_period
@@ -22,13 +23,15 @@ class DiffusionModel(AbstractGenerativeModel):
 
     def __init__(
         self,
-        noise_schedule: np.ndarray = None,
-        denoiser_model: TabularDenoiser = None,
+        noise_schedule: Optional[np.ndarray] = None,
+        denoiser_model: Optional[TabularDenoiser] = None,
         _jl_model = None,
     ):
         if _jl_model is not None:
             self._jl_model = _jl_model
         else:
+            if noise_schedule is None or denoiser_model is None:
+                raise ValueError("DiffusionModel requires noise_schedule and denoiser_model")
             self._jl_model = jl.GenerativeModelProtocols.DiffusionModel(
                 tuple(noise_schedule.tolist()),
                 denoiser_model._jl_denoiser,

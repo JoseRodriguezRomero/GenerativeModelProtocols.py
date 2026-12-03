@@ -1,4 +1,5 @@
-from juliacall import Main as jl
+from typing import Optional
+from .auxiliary._julia import jl
 from .auxiliary.lux import ActivationFunction, Chain
 from .abstract_generative_model import AbstractGenerativeModel
 from .variational_autoencoder import VariationalAutoencoder
@@ -20,13 +21,15 @@ class GenerativeAdversarialNetwork(AbstractGenerativeModel):
 
     def __init__(
         self,
-        discriminator: Chain = None,
-        vae_model: VariationalAutoencoder = None,
+        discriminator: Optional[Chain] = None,
+        vae_model: Optional[VariationalAutoencoder] = None,
         _jl_model = None
     ):
         if _jl_model is not None:
             self._jl_model = _jl_model
         else:
+            if discriminator is None or vae_model is None:
+                raise ValueError("GenerativeAdversarialNetwork requires discriminator and vae_model")
             self._jl_model = jl.GenerativeModelProtocols.GenerativeAdversarialNetwork(
                 discriminator=discriminator._jl_chain,
                 vae_model=vae_model._jl_model,

@@ -9,6 +9,9 @@
 [![Documentation](https://github.com/JoseRodriguezRomero/GenerativeModelProtocols.py/actions/workflows/docs.yml/badge.svg)](https://github.com/JoseRodriguezRomero/GenerativeModelProtocols.py/actions/workflows/docs.yml)
 [![codecov](https://codecov.io/gh/JoseRodriguezRomero/GenerativeModelProtocols.py/graph/badge.svg?token=3502GG15JH)](https://codecov.io/gh/JoseRodriguezRomero/GenerativeModelProtocols.py)
 
+[![Checked with pyright](https://microsoft.github.io/pyright/img/pyright_badge.svg)](https://microsoft.github.io/pyright/)
+
+
 # GenerativeModelProtocols.py
 
 A small Python bridge to [`GenerativeModelProtocols.jl`](https://github.com/JoseRodriguezRomero/GenerativeModelProtocols.jl)

@@ -1,5 +1,6 @@
 import numpy as np
-from juliacall import Main as jl
+from typing import Optional
+from .auxiliary._julia import jl
 from .auxiliary.lux import ActivationFunction, Chain
 from .abstract_generative_model import AbstractGenerativeModel
 
@@ -22,15 +23,24 @@ class GaussianMixtureModel(AbstractGenerativeModel):
 
     def __init__(
         self,
-        log_variance: np.ndarray = None,
-        means: np.ndarray = None,
-        predictor_network: Chain = None,
-        weights: np.ndarray = None,
+        log_variance: Optional[np.ndarray] = None,
+        means: Optional[np.ndarray] = None,
+        predictor_network: Optional[Chain] = None,
+        weights: Optional[np.ndarray] = None,
         _jl_model = None
     ):
         if _jl_model is not None:
             self._jl_model = _jl_model
         else:
+            if (
+                log_variance is None
+                or means is None
+                or predictor_network is None
+                or weights is None
+            ):
+                raise ValueError(
+                    "GaussianMixtureModel requires log_variance, means, predictor_network, and weights"
+                )
             self._jl_model =  jl.GenerativeModelProtocols.GaussianMixtureModel(
                 **{
                     "log_σ²": jl.Matrix(log_variance),

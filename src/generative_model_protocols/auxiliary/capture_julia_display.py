@@ -1,4 +1,4 @@
-from juliacall import Main as jl
+from ._julia import jl
 
 
 _capture_display = jl.seval("""

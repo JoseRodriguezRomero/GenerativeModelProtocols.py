@@ -1,4 +1,5 @@
-from juliacall import Main as jl
+from typing import Optional
+from .auxiliary._julia import jl
 from .auxiliary.lux import ActivationFunction, Chain
 from .abstract_generative_model import AbstractGenerativeModel
 
@@ -19,13 +20,15 @@ class VariationalAutoencoder(AbstractGenerativeModel):
 
     def __init__(
             self, 
-            encoders: tuple[Chain, ...] = None,
-            decoders: tuple[Chain, ...] = None,
+            encoders: Optional[tuple[Chain, ...]] = None,
+            decoders: Optional[tuple[Chain, ...]] = None,
             _jl_model = None
     ):
         if _jl_model is not None:
             self._jl_model = _jl_model
         else:
+            if encoders is None or decoders is None:
+                raise ValueError("VariationalAutoencoder requires encoders and decoders")
             self._jl_model = jl.GenerativeModelProtocols.VariationalAutoencoder(
                 jl.convert(jl.Tuple, tuple(encoder._jl_chain for encoder in encoders)),
                 jl.convert(jl.Tuple, tuple(decoder._jl_chain for decoder in decoders)),
