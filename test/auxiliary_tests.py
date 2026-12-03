@@ -66,7 +66,8 @@ def save_load_protocol_test(env, model, file_name):
     training_data = make_data(50)
     protocol = gen_prot.GenerativeModelProtocol(
         model         = model,
-        training_data = training_data
+        training_data = training_data,
+        normalize_data = gen_prot.TrainingDataNormalization.NO_NORMALIZATION
     )
 
     metadata = {"a": 1, "b": "test", "c": [1.0, 2.0]}
