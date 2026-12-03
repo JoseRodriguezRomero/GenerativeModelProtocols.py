@@ -1,4 +1,5 @@
-from juliacall import Main as jl
+from typing import Optional
+from .auxiliary._julia import jl
 from .auxiliary.lux import ActivationFunction, Chain
 from .abstract_generative_model import AbstractGenerativeModel
 
@@ -18,12 +19,14 @@ class NormalizingFlow(AbstractGenerativeModel):
 
     def __init__(
             self, 
-            velocity_field: Chain = None,
+            velocity_field: Optional[Chain] = None,
             _jl_model = None
     ):
         if _jl_model is not None:
             self._jl_model = _jl_model
         else:
+            if velocity_field is None:
+                raise ValueError("NormalizingFlow requires velocity_field")
             self._jl_model = jl.GenerativeModelProtocols.NormalizingFlow(
                 velocity_field = velocity_field._jl_chain
             )

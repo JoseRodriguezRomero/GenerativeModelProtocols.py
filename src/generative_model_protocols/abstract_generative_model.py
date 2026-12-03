@@ -1,8 +1,11 @@
-from juliacall import Main as jl
+from typing import Any
+from .auxiliary._julia import jl
 from .auxiliary.capture_julia_display import *
 
 
 class AbstractGenerativeModel:
+    _jl_model: Any
+
     def __init__(self):
         raise TypeError("Cannot instantiate AbstractGenerativeModel")
 

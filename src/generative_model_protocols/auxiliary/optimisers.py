@@ -1,8 +1,11 @@
-from juliacall import Main as jl
+from typing import Any
+from ._julia import jl
 from .capture_julia_display import capture_julia_display
 
 
 class AbstractOptimiser:
+    _jl_optimiser: Any
+
     def __init__(self):
         raise TypeError("Cannot instantiate AbstractOptimiser")
 

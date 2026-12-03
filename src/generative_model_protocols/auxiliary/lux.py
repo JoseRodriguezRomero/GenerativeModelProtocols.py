@@ -1,5 +1,6 @@
 from enum import Enum
-from juliacall import Main as jl
+from typing import Any, Optional
+from ._julia import jl
 from .capture_julia_display import capture_julia_display
 
 
@@ -32,6 +33,8 @@ class ActivationFunction(Enum):
 
 
 class Dense:
+    _jl_dense: Any
+
     """
     A dense layer in a neural network. This is a wrapper around the underlying 
     Julia `Lux.Dense` layer.
@@ -47,14 +50,16 @@ class Dense:
 
     def __init__(
         self,
-        num_inputs: int = None,
-        num_outputs: int = None,
+        num_inputs: Optional[int] = None,
+        num_outputs: Optional[int] = None,
         activation_function: ActivationFunction = ActivationFunction.SWISH,
         _jl_dense = None
     ):
         if _jl_dense is not None:
             self._jl_dense = _jl_dense
         else:
+            if num_inputs is None or num_outputs is None:
+                raise ValueError("Dense requires num_inputs and num_outputs")
             self._jl_dense = jl.seval(
                 f"Lux.Dense({num_inputs} => {num_outputs}, Lux.{activation_function.value})"
             )
@@ -72,6 +77,8 @@ class Dense:
 
 
 class Chain:
+    _jl_chain: Any
+
     """
     A chain of layers in a neural network. This is a wrapper around the 
     underlying Julia `Lux.Chain` layer.

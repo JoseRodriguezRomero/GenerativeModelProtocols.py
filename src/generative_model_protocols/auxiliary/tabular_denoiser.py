@@ -1,4 +1,5 @@
-from juliacall import Main as jl
+from typing import Any, Optional
+from ._julia import jl
 from .lux import ActivationFunction, Chain, Dense
 from .capture_julia_display import capture_julia_display
 
@@ -7,6 +8,8 @@ _max_period = 10000.0
 
 
 class TabularDenoiser:
+    _jl_denoiser: Any
+
     """
     A time-conditioned residual neural network for vector-based diffusion 
     models.
@@ -26,12 +29,12 @@ class TabularDenoiser:
 
     def __new__(
         cls,
-        T: int = None,
-        time_embedding_mlp: Chain = None,
-        input_projection: Dense = None,
-        residual_layers: tuple[Dense, ...] = None,
-        time_projection_layers: tuple[Dense, ...] = None,
-        output_projection: Dense = None,
+        T: Optional[int] = None,
+        time_embedding_mlp: Optional[Chain] = None,
+        input_projection: Optional[Dense] = None,
+        residual_layers: Optional[tuple[Dense, ...]] = None,
+        time_projection_layers: Optional[tuple[Dense, ...]] = None,
+        output_projection: Optional[Dense] = None,
         max_period: float = _max_period,
         _jl_denoiser = None,
     ):
@@ -40,6 +43,17 @@ class TabularDenoiser:
         if _jl_denoiser is not None:
             self._jl_denoiser = _jl_denoiser
         else:
+            if (
+                T is None
+                or time_embedding_mlp is None
+                or input_projection is None
+                or residual_layers is None
+                or time_projection_layers is None
+                or output_projection is None
+            ):
+                raise ValueError(
+                    "TabularDenoiser requires T and all network components"
+                )
             residual_layers_jl = jl.seval(
                 "layers -> NamedTuple{Tuple(Symbol.(:layer_, eachindex(layers)))}(layers)"
             )(tuple(layer._jl_dense for layer in residual_layers))
@@ -71,10 +85,6 @@ class TabularDenoiser:
     @property
     def input_projection(self) -> Dense:
         return Dense(_jl_dense = self._jl_denoiser.input_projection)
-
-    @property
-    def residual_layers(self) -> Dense:
-        return Dense(_jl_dense = self._jl_denoiser.residual_layers)
 
     @property
     def residual_layers(self) -> tuple[Dense, ...]:
