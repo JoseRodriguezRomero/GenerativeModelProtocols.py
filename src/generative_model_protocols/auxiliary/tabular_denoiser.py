@@ -1,8 +1,10 @@
-from typing import Any, Optional
-from ._julia import jl
-from .lux import ActivationFunction, Chain, Dense
-from .capture_julia_display import capture_julia_display
+from __future__ import annotations
 
+from typing import Any
+
+from ._julia import jl
+from .capture_julia_display import capture_julia_display
+from .lux import ActivationFunction, Chain, Dense
 
 _max_period = 10000.0
 
@@ -29,14 +31,14 @@ class TabularDenoiser:
 
     def __new__(
         cls,
-        T: Optional[int] = None,
-        time_embedding_mlp: Optional[Chain] = None,
-        input_projection: Optional[Dense] = None,
-        residual_layers: Optional[tuple[Dense, ...]] = None,
-        time_projection_layers: Optional[tuple[Dense, ...]] = None,
-        output_projection: Optional[Dense] = None,
+        T: int | None = None,
+        time_embedding_mlp: Chain | None = None,
+        input_projection: Dense | None = None,
+        residual_layers: tuple[Dense, ...] | None = None,
+        time_projection_layers: tuple[Dense, ...] | None = None,
+        output_projection: Dense | None = None,
         max_period: float = _max_period,
-        _jl_denoiser = None,
+        _jl_denoiser=None,
     ):
         self = super().__new__(cls)
 
@@ -80,11 +82,11 @@ class TabularDenoiser:
 
     @property
     def time_embedding_mlp(self) -> Chain:
-        return Chain(_jl_chain = self._jl_denoiser.time_embedding_mlp)
+        return Chain(_jl_chain=self._jl_denoiser.time_embedding_mlp)
 
     @property
     def input_projection(self) -> Dense:
-        return Dense(_jl_dense = self._jl_denoiser.input_projection)
+        return Dense(_jl_dense=self._jl_denoiser.input_projection)
 
     @property
     def residual_layers(self) -> tuple[Dense, ...]:
@@ -117,23 +119,23 @@ class TabularDenoiser:
 
     def __repr__(self):
         return capture_julia_display(self._jl_denoiser)
-    
+
     def __str__(self):
         return self.__repr__()
 
 
 def default_tabular_denoiser(
     num_inputs: int,
-    T:int = 32,
-    res_net_layers:int = 3,
-    hidden_layers:int = 5,
-    hidden_layer_size:int = 32,
+    T: int = 32,
+    res_net_layers: int = 3,
+    hidden_layers: int = 5,
+    hidden_layer_size: int = 32,
     activation_function: ActivationFunction = ActivationFunction.SWISH,
     max_period: float = _max_period,
 ):
     """
-    Creates a default Tabular Denoiser with the specified number of inputs, 
-    hidden layer size, number of time steps, activation function, and maximum 
+    Creates a default Tabular Denoiser with the specified number of inputs,
+    hidden layer size, number of time steps, activation function, and maximum
     period.
 
     Args:
@@ -150,7 +152,8 @@ def default_tabular_denoiser(
         `TabularDenoiser`: The default Tabular Denoiser instance.
     """
 
-    _jl_denoiser = jl.seval(f"GenerativeModelProtocols.TabularDenoiser(\
+    _jl_denoiser = jl.seval(
+        f"GenerativeModelProtocols.TabularDenoiser(\
         {num_inputs},\
         T = {T},\
         res_net_layers = {res_net_layers},\
@@ -160,12 +163,7 @@ def default_tabular_denoiser(
         max_period = {max_period}\
         )"
     )
-    return TabularDenoiser(_jl_denoiser = _jl_denoiser)
+    return TabularDenoiser(_jl_denoiser=_jl_denoiser)
 
 
-__all__ = [
-    "TabularDenoiser",
-    "default_tabular_denoiser",
-    "_max_period"
-]
-
+__all__ = ["TabularDenoiser", "_max_period", "default_tabular_denoiser"]

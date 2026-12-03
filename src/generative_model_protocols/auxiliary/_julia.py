@@ -1,6 +1,5 @@
-from typing import Any
+from typing import Any, cast
 
 import juliacall
 
-
-jl: Any = getattr(juliacall, "Main")
+jl: Any = cast(Any, juliacall).Main

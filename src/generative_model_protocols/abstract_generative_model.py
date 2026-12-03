@@ -1,5 +1,5 @@
 from typing import Any
-from .auxiliary._julia import jl
+
 from .auxiliary.capture_julia_display import *
 
 
@@ -19,4 +19,3 @@ class AbstractGenerativeModel:
 
     def __str__(self):
         return self.__repr__()
-
