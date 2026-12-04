@@ -46,7 +46,6 @@ def load_save_load_extension():
 __all__ = [
     "ActivationFunction",
     "Chain",
-    # lux components
     "Dense",
     "Device",
     "DiffusionModel",
@@ -55,18 +54,14 @@ __all__ = [
     "GenerativeModelProtocol",
     "NormalizingFlow",
     "TabularDenoiser",
-    # other auxiliary
     "TrainingDataNormalization",
-    # constructors
     "VariationalAutoencoder",
     "default_diffusion_model",
     "default_gaussian_mixture_model",
     "default_generative_adversarial_network",
     "default_normalizing_flow",
     "default_tabular_denoiser",
-    # convenience constructors
     "default_variational_autoencoder",
-    # dependency loaders
     "load_differential_equations_extension",
     "load_distribution_distance_extension",
     "load_save_load_extension",
