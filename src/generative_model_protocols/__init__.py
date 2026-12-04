@@ -13,6 +13,8 @@ from .gaussian_mixture_model import *
 from .generative_adversarial_network import *
 from .generative_model_protocol import *
 from .normalizing_flow import *
+from .statistical_distances.distance_metrics import *
+from .statistical_distances.statistical_distances import *
 from .variational_autoencoder import *
 
 
@@ -49,6 +51,7 @@ __all__ = [
     "Dense",
     "Device",
     "DiffusionModel",
+    "DistanceMetric",
     "GaussianMixtureModel",
     "GenerativeAdversarialNetwork",
     "GenerativeModelProtocol",
@@ -62,7 +65,10 @@ __all__ = [
     "default_normalizing_flow",
     "default_tabular_denoiser",
     "default_variational_autoencoder",
+    "earth_movers_distance",
+    "energy_distance",
     "load_differential_equations_extension",
     "load_distribution_distance_extension",
     "load_save_load_extension",
+    "sinkhorn_distance",
 ]

@@ -6,6 +6,7 @@ from auxiliary_tests import print_model_test_assert
 from auxiliary_tests import model_train_test_cpu
 from auxiliary_tests import model_train_test_reactant
 from auxiliary_tests import save_load_protocol_test
+from auxiliary_tests import statistical_distance_test
 
 
 def default_gaussian_mixture_model_test():
@@ -58,6 +59,10 @@ class TestGaussianMixtureModel(unittest.TestCase):
         protocol = gen_prot.GenerativeModelProtocol(model = model, normalize_data = False)
 
         self.assertIsInstance(protocol(20), np.ndarray)
+
+    def test_statistical_distances(self):
+        model = gen_prot.default_gaussian_mixture_model(2, 20)
+        statistical_distance_test(self, model, gen_prot.DistanceMetric.EUCLIDEAN)
 
     def test_save_load(self):
         model = gen_prot.default_gaussian_mixture_model(2, 20)
