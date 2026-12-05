@@ -5,6 +5,7 @@ from test_chain import *
 
 from test_tabular_denoiser import *
 from test_optimisers import *
+from test_distance_metrics import *
 
 from test_variational_autoencoder import *
 from test_generative_adversarial_network import *
@@ -33,6 +34,9 @@ if __name__ == "__main__":
 
     print("\nTesting GenerativeModelProtocols.Auxiliary.Optimisers", flush=True)
     runner.run(loader.loadTestsFromTestCase(TestOptimisers))
+
+    print("\nTesting GenerativeModelProtocols.StatisticalDistances", flush=True)
+    runner.run(loader.loadTestsFromTestCase(TestDistanceMetrics))
 
     # generative model tests
     print("\nTesting GenerativeModelProtocols.VariationalAutoencoder", flush=True)

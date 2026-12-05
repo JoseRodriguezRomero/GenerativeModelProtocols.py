@@ -6,6 +6,7 @@ from auxiliary_tests import print_model_test_assert
 from auxiliary_tests import model_train_test_cpu
 from auxiliary_tests import model_train_test_reactant
 from auxiliary_tests import save_load_protocol_test
+from auxiliary_tests import statistical_distance_test
 
 
 def default_variational_autoencoder_test():
@@ -88,6 +89,10 @@ class TestVariationalAutoencoder(unittest.TestCase):
         self.assertIsInstance(protocol(20), np.ndarray)
         self.assertTrue(x_test.shape == protocol.decode(z_test).shape)
         self.assertTrue(z_test.shape == protocol.encode(x_test).shape)
+
+    def test_statistical_distances(self):
+        model = gen_prot.default_variational_autoencoder(2, 2)
+        statistical_distance_test(self, model, gen_prot.DistanceMetric.EUCLIDEAN)
 
     def test_save_load(self):
         model = gen_prot.default_variational_autoencoder(2, 2, 2)
